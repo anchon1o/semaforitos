@@ -77,9 +77,9 @@ r("24 niveis en seis barrios, de un a doce cruces,","100 niveis en dez capítulo
 r("LV,EM,opened","LV,think,queue2:queue,tapNode,EM,opened")
 r("for(let i=0;i<LV.length;i++)if(opened(i))sel=i;if(S.open)sel=0;","sel=LV.findIndex((l,i)=>!done(i));if(sel<0)sel=0;")
 r("sel=o.length?o[o.length-1]:v[0];texts()","sel=o.find(i=>!done(i))??(o.length?o[o.length-1]:v[0]);texts()")
-r("<title>Atasco!</title>","""<title>Atasco!</title>
+r("<title>Semaforitos</title>","""<title>Semaforitos</title>
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2b2438">
-<meta name="description" content="Ti mandas nos semáforos da cidade. 100 niveis e un reto cada día."><meta property="og:type" content="website"><meta property="og:title" content="Atasco!"><meta property="og:description" content="Ti mandas nos semáforos da cidade. 100 niveis e un reto cada día."><meta property="og:url" content="https://semaforitos.vercel.app/"><meta property="og:image" content="https://semaforitos.vercel.app/og.png"><meta name="twitter:card" content="summary_large_image">""")
+<meta name="description" content="Ti mandas nos semáforos da cidade. 100 niveis e un reto cada día."><meta property="og:type" content="website"><meta property="og:title" content="Semaforitos"><meta property="og:description" content="Ti mandas nos semáforos da cidade. 100 niveis e un reto cada día."><meta property="og:url" content="https://semaforitos.vercel.app/"><meta property="og:image" content="https://semaforitos.vercel.app/og.png"><meta name="twitter:card" content="summary_large_image">""")
 # ---- manual (textos en manual.json; escenas reais capturadas con manual.py)
 import os
 M=json.load(open('manual.json')); IM=json.load(open('manual_img.json')) if os.path.exists('manual_img.json') else []

@@ -1,4 +1,4 @@
-# Atasco! (semaforitos.vercel.app)
+# Semaforitos (semaforitos.vercel.app)
 
 Xogo de tráfico en pixel art: ti mandas nos semáforos da cidade. 100 niveis e reto do día.
 
