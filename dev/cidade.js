@@ -1,7 +1,7 @@
 /* ===== CIDADE =====
  Cada nivel define as rúas por número de carrís: V=[[carrís cara ao norte, cara ao sur],…] e H=[[leste, oeste],…]
  cut=['N0','E1',…] brazos que non existen (cruces en T) · mx=1: carrís que mesturan xiro á esquerda con recto (cada rúa vai pola súa quenda)
- Dende o bordo do cruce cara a fóra: 1-7 paso de peóns, 8-16 frecha branca pintada, 17 liña de detención; os semáforos son obxectos: poste na beirarrúa ou brazo sobre os carrís */
+ Dende o bordo do cruce cara a fóra: 1-7 paso de peóns, 8-16 frecha branca pintada, 17 liña de detención; os semáforos son paneis na beirarrúa, nunca sobre a calzada */
 let W=188,H=320,K=2,TOP=24,G=null,bg,lit=[],lamps=[],light,lg;
 const cv=$('cv'),ctx=cv.getContext('2d');
 const STOP=17;
@@ -76,6 +76,6 @@ function drawBG(xs,ys,nodes,l){let g;[bg,g]=mk(W,H);[light,lg]=mk(W,H);lit=[];la
   r(x-1,y-1,w+2,h+2,P.side);for(let q=x+3;q<x+w;q+=6)r(q,y,1,h,P.side2);for(let q=y+3;q<y+h;q+=6)r(x,q,w,1,P.side2);
   if(a===0)r(x,y+h-1,w,1,P.curb);if(a===2)r(x,y,w,1,P.curb);if(a===1)r(x,y,1,h,P.curb);if(a===3)r(x+w-1,y,1,h,P.curb);
   if(a%2)for(let q=(a===1?x+16:x+w-28);q>-14&&q<W;q+=a===1?22:-22)tree(r,q,n.y-8);else for(let q=(a===2?y+16:y+h-30);q>-14&&q<H;q+=a===2?26:-26)tree(r,n.x-6,q)});
- for(const n of nodes)for(const[a,b]of[[-1,-1],[1,1]]){lamps.push([n.x+a*(n.bw+3),n.y+b*(n.bh+34)]);lamps.push([n.x+a*(n.bw+36),n.y-b*(n.bh+3)])}
+ for(const n of nodes)for(const[a,b]of[[-1,-1],[1,1]]){lamps.push([n.x+a*(n.bw+3),n.y+b*(n.bh+34)]);lamps.push([n.x+a*(n.bw+36),b>0?n.y-n.bh-3:n.y+n.bh+11])}
  for(const[x,y]of lamps){r(x,y-9,1,9,P.ink);r(x-1,y-10,3,2,P.ink);r(x,y-9,1,1,'#fff2b0');r(x-1,y,3,1,'#6b6152')}
 }

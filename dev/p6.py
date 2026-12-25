@@ -80,5 +80,27 @@ r("sel=o.length?o[o.length-1]:v[0];texts()","sel=o.find(i=>!done(i))??(o.length?
 r("<title>Atasco!</title>","""<title>Atasco!</title>
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2b2438">
 <meta name="description" content="Ti mandas nos semáforos da cidade. 100 niveis e un reto cada día."><meta property="og:type" content="website"><meta property="og:title" content="Atasco!"><meta property="og:description" content="Ti mandas nos semáforos da cidade. 100 niveis e un reto cada día."><meta property="og:url" content="https://semaforitos.vercel.app/"><meta property="og:image" content="https://semaforitos.vercel.app/og.png"><meta name="twitter:card" content="summary_large_image">""")
+# ---- manual (textos en manual.json; escenas reais capturadas con manual.py)
+import os
+M=json.load(open('manual.json')); IM=json.load(open('manual_img.json')) if os.path.exists('manual_img.json') else []
+r("const FL={gl:","const MAN=%s,MIMG=%s;for(const k in MAN)T[k].how=MAN[k].how;\nconst FL={gl:"%(json.dumps(M,ensure_ascii=False,separators=(',',':')),json.dumps(IM)))
+r('<div id="top"><button id="snd"','<div id="top"><button id="bman">?</button><button id="snd"')
+r('<button id="ob3" data-i="menu"></button></div></div></div>','<button id="ob3" data-i="menu"></button></div><button id="ob4" data-i="how"></button></div></div>')
+r('<div id="rk" class="scr" hidden>',"""<style>
+#man{background:#1a1730e6;z-index:4}#man .box{gap:8px;max-height:100%}#man h2{margin:0;font-size:36px;line-height:1;font-weight:400;color:var(--sun)}#man small{font-size:19px;color:#c9bda6;line-height:1}
+#mimg{width:100%;aspect-ratio:130/78;max-height:36vh;object-fit:cover;border:3px solid var(--cream);display:block;image-rendering:pixelated}
+#mtx{display:grid;gap:7px;text-align:left;font-size:21px;line-height:1.02;margin:0;padding:0;list-style:none}#mtx li{padding-left:17px;position:relative}#mtx li::before{content:'';position:absolute;left:1px;top:7px;width:8px;height:8px;background:var(--sun)}
+#man .row button:first-child{flex:0 0 58px}#man .row button:last-child{flex:0 0 auto}#mp,#mx{font-size:34px;line-height:.7;padding-bottom:9px}#man .row button:disabled{opacity:.25}
+@media(max-height:570px){#mtx{font-size:19px;gap:5px}#man h2{font-size:30px}#mimg{max-height:31vh}}
+#bman{font-size:32px;line-height:.8}#bman.novo{background:var(--sun)}
+</style>
+<div id="man" class="scr" hidden><div class="box"><small id="mn"></small><h2 id="mt"></h2><img id="mimg" alt=""><ul id="mtx"></ul><div class="row"><button id="mp" aria-label="‹">‹</button><button id="mx" class="go"></button><button id="mc" data-i="close"></button></div></div></div>
+<div id="rk" class="scr" hidden>""")
+r("function start(e,dn){","""let mi=0;function manual(i){mi=i;const p=MAN[S.lang].p,q=p[i];$('man').hidden=false;$('mn').textContent=`${t('how')} · ${i+1}/${p.length}`;$('mt').textContent=q[0];$('mimg').hidden=!MIMG[i];if(MIMG[i])$('mimg').src=MIMG[i];$('mtx').innerHTML=q[1].map(x=>`<li>${x}</li>`).join('');$('mp').disabled=!i;const u=i===p.length-1;$('mx').textContent=u?t('close'):'›';$('mc').hidden=u;S.seen.man=1;save();$('bman').classList.remove('novo')}
+$('mx').onclick=()=>mi<MAN[S.lang].p.length-1?manual(mi+1):$('man').hidden=true;$('mp').onclick=()=>manual(mi-1);$('mc').onclick=()=>$('man').hidden=true;$('bman').onclick=()=>manual(0);$('ob4').onclick=()=>manual(0);
+function start(e,dn){""")
+r("$('omsg').textContent=off1?t('qh'):t('help');","$('omsg').textContent=off1?t('qh'):'';$('ob4').hidden=false;")
+r("const o1=$('ob1');$('ob2').hidden=false;","const o1=$('ob1');$('ob4').hidden=true;$('ob2').hidden=false;")
+r("function texts(){","function texts(){$('bman').setAttribute('aria-label',t('how'));$('bman').classList.toggle('novo',!S.seen.man);")
 i=s.index("window.__t={"); print(s[i:i+330])
 open('index.html','w').write(s)

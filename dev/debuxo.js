@@ -15,31 +15,35 @@ function badge(k,x,y,sec){const w=sec===undefined?13:sec>9?23:19,red=sec!==undef
  else if(k==='thief'){rc(x+1,y+4,11,4,P.ink);rc(x+2,y+3,9,6,P.ink);rc(x+3,y+5,2,2,'#fff');rc(x+8,y+5,2,2,'#fff')}
  else{rc(x+2,y+2,9,5,'#2f5fb8');rc(x+3,y+7,7,2,'#2f5fb8');rc(x+4,y+9,5,1,'#2f5fb8');rc(x+5,y+10,3,1,'#2f5fb8');rc(x+6,y+3,1,5,'#ffd84a');rc(x+4,y+4,5,2,'#ffd84a')}
  if(sec!==undefined)num2(sec,x+13,y+4)}
-/* SEMÁFOROS: caixa negra con bordo claro e tres luces. st 0 vermello, 1 ámbar, 2 verde, -1 apagado */
-const LUZ=[['#ff4b45','#5a2230'],['#ffc531','#574620'],['#46f07a','#1c4a36']];
-const cxs={};
-function caixa(x,y,hz,st,blue){const id=hz+'|'+st+'|'+!!blue;let c=cxs[id];if(!c){let g;[c,g]=mk(24,24);cxs[id]=c;pintaCaixa((a,b,w,h,k)=>{g.fillStyle=k;g.fillRect(a,b,w,h)},g,4,4,hz,st,blue)}ctx.drawImage(c,Math.round(x)-4,Math.round(y)-4)}
-function pintaCaixa(rc,ctx,x,y,hz,st,blue){const w=hz?14:8,h=hz?8:14;rc(x-1,y,w+2,h,P.ink);rc(x,y-1,w,h+2,P.ink);rc(x,y,w,h,blue?'#5cc8ff':'#e9e3d2');rc(x+1,y+1,w-2,h-2,'#1b1726');
- for(let i=0;i<3;i++){const X=hz?x+1+i*4:x+2,Y=hz?y+2:y+1+i*4;rc(X,Y,4,4,LUZ[i][i===st?0:1])}
- if(st>=0){const X=hz?x+1+st*4:x+2,Y=hz?y+2:y+1+st*4;ctx.globalAlpha=.3;rc(X-2,Y-1,8,6,LUZ[st][0]);rc(X-1,Y-2,6,8,LUZ[st][0]);ctx.globalAlpha=1;rc(X,Y,4,4,LUZ[st][0]);rc(X,Y,2,1,'#ffffff')}}
-const ACE='#9aa1b8',ACE2='#5d6378';
-/* sombras dos semáforos: van no chan, antes dos coches */
-function sombras(n){n.inL.forEach((I,d)=>{if(I.length<2)return;const L=I[0],M=I[I.length-1];d%2?rc(L.x1-DX[d]*4+3,Math.min(L.y1,M.y1)-1,3,Math.abs(M.y1-L.y1)+14,'#1d1a3040'):rc(Math.min(L.x1,M.x1)-1,L.y1-DY[d]*4+5,Math.abs(M.x1-L.x1)+14,3,'#1d1a3040')})}
-function semaforos(n){const f=n.ph[n.phase],bl=Math.floor(G.time*3)%2;n.inL.forEach((I,d)=>{if(!I.length)return;
-  const st=L=>{const o=f.set.has(L);return n.crash?0:n.broken?(bl?1:-1):o&&n.tr===0?2:o&&n.tr===1?1:0},bu=L=>L.need>G.time-.1&&st(L)<2&&Math.floor(G.time*6)%2,L=I[0],M=I[I.length-1];
-  if(I.length===1){ // poste na beirarrúa, á dereita de quen chega
-   const x=d===0?n.x+n.bw+3:d===2?n.x-n.bw-11:d===1?L.x1-7:L.x1-1,y=d===0?L.y1-4:d===2?L.y1-15:d===1?n.y+n.bh-5:n.y-n.bh-25,p=d===1?3:7;
-   rc(x+3,y+14,3,p+1,P.ink);rc(x+3,y+14,2,p,ACE);rc(x+2,y+14+p,5,2,P.ink);caixa(x,y,0,st(L),bu(L));return}
-  if(d%2){const xa=L.x1-DX[d]*4,e=d===1?n.y+n.bh+5:n.y-n.bh-5,a=Math.min(e,L.y1),b=Math.max(e,L.y1);rc(xa-2,a-1,4,b-a+2,P.ink);rc(xa-1,a,2,b-a,ACE);const py=d===1?e:e-3;rc(xa-3,py,6,5,P.ink);rc(xa-2,py+1,4,3,ACE2);for(const q of I)caixa(xa-7,q.y1-4,1,st(q),bu(q))}
-  else{const yt=d===0?L.y1-3:L.y1-11,e=d===0?n.x+n.bw+5:n.x-n.bw-5,a=Math.min(e,L.x1),b=Math.max(e,L.x1);rc(e-2,yt-1,4,20,P.ink);rc(e-1,yt,2,18,ACE);rc(e-3,yt+18,6,3,P.ink);rc(e-2,yt+18,4,2,ACE2);rc(a-1,yt-1,b-a+2,4,P.ink);rc(a,yt,b-a,2,ACE);for(const q of I)caixa(q.x1-4,yt,0,st(q),bu(q))}})
- // semáforo de peóns: un en cada paso
- for(let a=0;a<4;a++)if(n.arms[a]){const on=!n.tr&&!n.crash&&!n.broken&&f.walk[a],x=Math.round(a%2?(a===1?n.x+n.bw+9:n.x-n.bw-14):n.x-n.bw-7),y=Math.round(a%2?n.y-n.bh-13:a===0?n.y-n.bh-21:n.y+n.bh+3);
-  rc(x+2,y+8,1,5,P.ink);rc(x,y,5,9,P.ink);rc(x+1,y+1,3,3,on?'#5a2230':'#ff4b45');rc(x+1,y+5,3,3,on?'#46f07a':'#1c4a36')}}
+/* SEMÁFOROS: panel plano na beirarrúa, á dereita de quen chega e fóra da calzada (nunca tapa coches).
+ Unha fila de tres luces por carril, na mesma orde ca os carrís; panel deitado nas rúas horizontais. Só ten cor a luz acesa; o halo é só de noite.
+ st 0 vermello, 1 ámbar, 2 verde, -1 apagado */
+const LUZ=['#ff4b45','#ffc531','#3fe873'],OFFL='#4b4a63',CAIXA='#262338',ACE='#8d93ab';
+const estL=(n,L)=>{const o=n.ph[n.phase].set.has(L);return n.crash?0:n.broken?(Math.floor(G.time*3)%2?1:-1):o&&n.tr===0?2:o&&n.tr===1?1:0};
+const ordL=(I,d)=>[...I].sort((a,b)=>d%2?a.y1-b.y1:a.x1-b.x1);
+function panel(n,d){const I=n.inL[d],q=I.length*6+1,hz=d%2,w=hz?19:q,h=hz?q:19;
+ return{hz,w,h,x:d===0?n.x+n.bw+2:d===2?n.x-n.bw-2-w:d===1?n.x-n.bw-13-w:n.x+n.bw+13,y:d===0?n.y+n.bh+13:d===2?n.y-n.bh-17-h:d===1?n.y+n.bh+2:n.y-n.bh-4-h}}
+const luzXY=(p,i,k)=>p.hz?[p.x+1+k*6,p.y+1+i*6]:[p.x+1+i*6,p.y+1+k*6];
+const pcs={};
+function semaforos(n){const f=n.ph[n.phase];
+ for(let d=0;d<4;d++){if(!n.inL[d].length)continue;const p=panel(n,d),I=ordL(n.inL[d],d),{x,y,w,h}=p;
+  const az=Math.floor(G.time*6)%2&&I.some(L=>L.need>G.time-.1&&estL(n,L)<2);
+  const st=I.map(L=>estL(n,L)),id=p.hz+'|'+st+'|'+!!az;let c=pcs[id];
+  if(!c){let g;[c,g]=mk(w+2,h+5);pcs[id]=c;const rc=(a,b,w,h,k)=>{g.fillStyle=k;g.fillRect(a,b,w,h)},o={hz:p.hz,x:1,y:1},m=w>>1,B=az?'#5cc8ff':P.ink;
+   rc(m-1,h+2,4,3,P.ink);rc(m,h+2,2,2,ACE);rc(0,1,w+2,h,B);rc(1,0,w,h+2,B);rc(1,1,w,h,CAIXA);
+   st.forEach((e,i)=>{for(let k=0;k<3;k++){const[X,Y]=luzXY(o,i,k),q=k===e?LUZ[k]:OFFL;rc(X+1,Y,3,5,q);rc(X,Y+1,5,3,q)}})}
+  ctx.drawImage(c,x-1,y-1)}
+ // semáforo de peóns: un en cada paso, na beirarrúa contraria á do panel
+ for(let a=0;a<4;a++)if(n.arms[a]){const on=!n.tr&&!n.crash&&!n.broken&&f.walk[a],x=a===0?n.x+n.bw+3:a===2?n.x-n.bw-7:a===1?n.x+n.bw+10:n.x-n.bw-14,y=a===0?n.y-n.bh-19:a===2?n.y+n.bh+11:a===1?n.y+n.bh+2:n.y-n.bh-10;
+  rc(x,y,4,8,P.ink);rc(x+1,y+1,2,2,on?OFFL:LUZ[0]);rc(x+1,y+5,2,2,on?LUZ[2]:OFFL)}}
+/* halo de noite arredor das luces acesas */
+const halos=LUZ.map(k=>{const[c,g]=mk(27,27),q=g.createRadialGradient(13.5,13.5,1,13.5,13.5,13);q.addColorStop(0,k+'aa');q.addColorStop(.4,k+'44');q.addColorStop(1,k+'00');g.fillStyle=q;g.fillRect(0,0,27,27);return c});
+function halo(n,n0){ctx.save();ctx.globalAlpha=n0;ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=true;
+ for(let d=0;d<4;d++){if(!n.inL[d].length)continue;const p=panel(n,d);ordL(n.inL[d],d).forEach((L,i)=>{const st=estL(n,L);if(st<0)return;const[X,Y]=luzXY(p,i,st);ctx.drawImage(halos[st],X-11,Y-11)})}ctx.restore()}
 function draw(){if(!G)return;const n0=G.dark||0;ctx.setTransform(K,0,0,K,0,0);ctx.imageSmoothingEnabled=false;
  if(G.shake>0){const s=G.shake*G.shake*3;ctx.translate(sn(Math.sin(G.time*47)*s),sn(Math.sin(G.time*39+1)*s))}
  ctx.drawImage(bg,0,0);
- for(const n of G.nodes){const p=n.ph[curP(n)];if(!n.crash){ctx.globalAlpha=n.tr?.3+.25*Math.sin(G.time*14):.42;ctx.drawImage(n.tr?p.ca:p.cv,n.x-n.bw-8,n.y-n.bh-8);ctx.globalAlpha=1}
-  sombras(n)}
+ for(const n of G.nodes){const p=n.ph[curP(n)];if(!n.crash){ctx.globalAlpha=n.tr?.3+.25*Math.sin(G.time*14):.6;ctx.drawImage(n.tr?p.ca:p.cv,n.x-n.bw-8,n.y-n.bh-8);ctx.globalAlpha=1}}
  const cars=[];for(const L of G.lanes)for(const c of L.cars)cars.push(c);for(const n of G.nodes)for(const c of n.box)if(c.p.box)cars.push(c);
  for(const c of cars)if(c.em>0)route2(c);for(const C of G.chs)if(!C.hit)route3(C);
  // vehículos
@@ -64,7 +68,8 @@ function draw(){if(!G)return;const n0=G.dark||0;ctx.setTransform(K,0,0,K,0,0);ct
   for(const[x,y]of lamps)rc(x-1,y-10,3,2,'#fff2b0');
   if(n0>.4)for(const c of cars){const px=c.dy*2.5,py=-c.dx*2.5;rc(sn(c.fx-c.dx+px-.5),sn(c.fy-c.dy+py-.5),1,1,'#fffbe0');rc(sn(c.fx-c.dx-px-.5),sn(c.fy-c.dy-py-.5),1,1,'#fffbe0');const k=c.v<6?'#ff4a3d':'#c23a3a';rc(sn(c.bx+c.dx+px-.5),sn(c.by+c.dy+py-.5),1,1,k);rc(sn(c.bx+c.dx-px-.5),sn(c.by+c.dy-py-.5),1,1,k)}}
  if(G.l.rain)for(const d of G.drops)rc(Math.round(d[0]),Math.round(d[1]),1,4,'#cfe4ff88');
- for(const n of G.nodes)semaforos(n);
+ if(n0>.05)for(const n of G.nodes)halo(n,n0);for(const n of G.nodes)semaforos(n);
+ if(G.tut===1&&!G.demo)brackets(G.nodes[0],false,'#ffc93c');
  // globos e avisos
  for(const n of G.nodes){
   if(n.wait||n.crossing){const q=globo(n),x=q.x,w=q.w,go=!n.wait||(n.tr&&pedV(n,n.next)>0),y=q.y+(!go&&n.pw>17?Math.round(Math.sin(G.time*12)):0),k=go?'#52ea74':n.pw>17?'#ff5a55':n.pw>9?'#ffc93c':'#fff3d6',c=n.wait||n.crossing;
