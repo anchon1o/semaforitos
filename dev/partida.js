@@ -128,7 +128,7 @@ function newPed(sd){const R=sd===undefined?Math.random:mul(sd),pick=a=>a[Math.fl
  const jx=R()*5-2.5,jy=R()*5-2.5,far=24+R()*20;
  const p={pa:R()*8,n,arm,c1,c2,jx,jy,sp:pick(PSP),v:13+R()*5,f:R()*4,w:0,st:0,tx:n.x+c1[0]*(n.bw+4)+jx,ty:n.y+c1[1]*(n.bh+4)+jy};
  if(arm%2){p.x=n.x+c1[0]*(n.bw+4);p.y=n.y+c1[1]*(n.bh+far)}else{p.x=n.x+c1[0]*(n.bw+far);p.y=n.y+c1[1]*(n.bh+4)}G.peds.push(p)}
-const globo=n=>{const w=(n.wait||n.crossing)>9?29:21;return{x:Math.min(W-w-2,n.x+n.bw+5),y:Math.max(TOP+2,n.y-n.bh-38),w,h:17}};
+const globo=n=>{const w=(n.wait||n.crossing)>9?29:21;return{x:Math.min(W-w-2,n.x+n.bw+5),y:Math.max(TOP+2,n.y-n.bh-43),w,h:17}};
 function think(n){ // xogador automático: devolve [urxencia, fase]
  let b=curP(n),m=-1;const v=n.ph.map((f,i)=>queue(n,i)+pedV(n,i)*.7+(n.pw>12&&pedV(n,i)?3:0));for(const C of G.chs)if(!C.hit&&chNodes(C).includes(n)){const q=n.ph.findIndex(f=>![...f.set].some(L=>L.d%2!==C.d%2||L.key==='L'));if(q>=0)v[q]+=40}
  v.forEach((x,i)=>{if(x>m){m=x;b=i}});return[m-v[curP(n)]*1,b,m]}

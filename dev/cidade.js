@@ -1,7 +1,7 @@
 /* ===== CIDADE =====
  Cada nivel define as rúas por número de carrís: V=[[carrís cara ao norte, cara ao sur],…] e H=[[leste, oeste],…]
  cut=['N0','E1',…] brazos que non existen (cruces en T) · mx=1: carrís que mesturan xiro á esquerda con recto (cada rúa vai pola súa quenda)
- Dende o bordo do cruce cara a fóra: 1-7 paso de peóns, 8-16 semáforo de frecha, 17 liña de detención */
+ Dende o bordo do cruce cara a fóra: 1-7 paso de peóns, 8-16 frecha branca pintada, 17 liña de detención; os semáforos son obxectos: poste na beirarrúa ou brazo sobre os carrís */
 let W=188,H=320,K=2,TOP=24,G=null,bg,lit=[],lamps=[],light,lg;
 const cv=$('cv'),ctx=cv.getContext('2d');
 const STOP=17;
@@ -46,7 +46,7 @@ function buildCity(l,sd){seed=sd*7919+13;const V=l.V,Hh=l.H,c=V.length,r=Hh.leng
   if(n.ph.length<2)n.ph.push({set:new Set()});
   for(const f of n.ph){const S=[...f.set];f.walk=n.arms.map((on,a)=>on&&!f.left&&!S.some(L=>L.d===(a+2)%4||(L.d===a&&L.mv.includes(a))))}
   n.arms.forEach((on,a)=>{if(on&&!n.ph.some(f=>f.walk[a]))for(const f of n.ph)if(![...f.set].some(L=>L.d===(a+2)%4))f.walk[a]=true});
-  n.phase=(n.i+n.j)%n.ph.length;for(const f of n.ph){f.cv=flow(n,f,'#7dffa0');f.ca=flow(n,f,'#ffd24a')}}
+  n.phase=(n.i+n.j)%n.ph.length;for(const f of n.ph){f.cv=flow(n,f,'#fff3d6');f.ca=f.cv}}
  drawBG(xs,ys,nodes,l);return{nodes,lanes}}
 function mkPath(n,L,X,d,e){const pt=[],A=[L.x1,L.y1],B=[X.x0,X.y0];if(e===d)for(let k=0;k<=24;k++)pt.push([A[0]+(B[0]-A[0])*k/24,A[1]+(B[1]-A[1])*k/24]);
  else{const C=d%2?[B[0],A[1]]:[A[0],B[1]],r=e===(d+1)%4,q=r?STOP-4:0,a=[A[0]+DX[d]*q,A[1]+DY[d]*q],b=[B[0]-DX[e]*q,B[1]-DY[e]*q];if(r)pt.push(A);
@@ -66,6 +66,7 @@ function drawBG(xs,ys,nodes,l){let g;[bg,g]=mk(W,H);[light,lg]=mk(W,H);lit=[];la
  ys.forEach((y,j)=>{for(let i=0;i<=c;i++){const A=i?nd(i-1,j):null,B=i<c?nd(i,j):null,n=A||B;marks(false,n.dy,A?A.x+A.bw+8:0,B?B.x-B.bw-8:W,n.cnt[1],n.cnt[3])}});
  for(const n of nodes){r(n.x-n.bw,n.y-n.bh,n.bw*2,n.bh*2,P.asf);
   n.arms.forEach((on,a)=>{if(!on)return;const m=a%2?n.bh:n.bw;for(let k=-m+1;k<m;k+=4){if(a%2)r(a===1?n.x+n.bw+1:n.x-n.bw-7,n.y+k,6,2,P.line);else r(n.x+k,a===2?n.y+n.bh+1:n.y-n.bh-7,2,6,P.line)}});
+  for(const I of n.inL)for(const L of I){if(L.d%2)r(L.x1-1,L.y1-5,2,10,P.line);else r(L.x1-5,L.y1-1,10,2,P.line);g.drawImage(gly(L.key,P.line,L.d),Math.round(L.x1+DX[L.d]*5-3.5),Math.round(L.y1+DY[L.d]*5-3.5))}
   for(const I of n.inL)for(const L of I)if(L.len>66){const q=L.len-26;g.globalAlpha=.6;g.drawImage(gly(L.key,P.line,L.d),L.x0+DX[L.d]*q-3.5|0,L.y0+DY[L.d]*q-3.5|0);g.globalAlpha=1}}
  const bxs=[-30],bys=[Math.min(-10,TOP-50)];xs.forEach((x,i)=>{const b=nd(i,0).bw;bxs.push(x-b,x+b)});ys.forEach((y,j)=>{const b=nd(0,j).bh;bys.push(y-b,y+b)});bxs.push(W+30);bys.push(H+30);
  const block=(x,y,w,h,gapA)=>{r(x,y,w,h,P.curb);r(x+1,y+1,w-2,h-2,P.side);for(let a=x+6;a<x+w-2;a+=6)r(a,y+1,1,h-2,P.side2);for(let b=y+6;b<y+h-2;b+=6)r(x+1,b,w-2,1,P.side2)};

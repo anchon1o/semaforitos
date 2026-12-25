@@ -15,16 +15,31 @@ function badge(k,x,y,sec){const w=sec===undefined?13:sec>9?23:19,red=sec!==undef
  else if(k==='thief'){rc(x+1,y+4,11,4,P.ink);rc(x+2,y+3,9,6,P.ink);rc(x+3,y+5,2,2,'#fff');rc(x+8,y+5,2,2,'#fff')}
  else{rc(x+2,y+2,9,5,'#2f5fb8');rc(x+3,y+7,7,2,'#2f5fb8');rc(x+4,y+9,5,1,'#2f5fb8');rc(x+5,y+10,3,1,'#2f5fb8');rc(x+6,y+3,1,5,'#ffd84a');rc(x+4,y+4,5,2,'#ffd84a')}
  if(sec!==undefined)num2(sec,x+13,y+4)}
-/* cada carril ten o seu semáforo de frecha: vermello, ámbar ou verde */
-function tiles(n){const f=n.ph[n.phase],bl=Math.floor(G.time*3)%2;for(const I of n.inL)for(const L of I){const o=f.set.has(L),s=n.crash?0:n.broken&&bl?1:o&&n.tr===0?2:o&&n.tr===1?1:0,c=['#ff5050','#ffc93c','#52ea74'][s],x=L.x1+DX[L.d]*5,y=L.y1+DY[L.d]*5;
-  if(L.d%2)rc(L.x1-1,L.y1-5,2,10,c);else rc(L.x1-5,L.y1-1,10,2,c);const blue=L.need>G.time-.1&&s<2&&Math.floor(G.time*6)%2;rc(x-4.5,y-4.5,9,9,blue?'#2f7fc0':P.ink);ctx.drawImage(gly(L.key,c,L.d),x-3.5,y-3.5)}}
+/* SEMÁFOROS: caixa negra con bordo claro e tres luces. st 0 vermello, 1 ámbar, 2 verde, -1 apagado */
+const LUZ=[['#ff4b45','#5a2230'],['#ffc531','#574620'],['#46f07a','#1c4a36']];
+const cxs={};
+function caixa(x,y,hz,st,blue){const id=hz+'|'+st+'|'+!!blue;let c=cxs[id];if(!c){let g;[c,g]=mk(24,24);cxs[id]=c;pintaCaixa((a,b,w,h,k)=>{g.fillStyle=k;g.fillRect(a,b,w,h)},g,4,4,hz,st,blue)}ctx.drawImage(c,Math.round(x)-4,Math.round(y)-4)}
+function pintaCaixa(rc,ctx,x,y,hz,st,blue){const w=hz?14:8,h=hz?8:14;rc(x-1,y,w+2,h,P.ink);rc(x,y-1,w,h+2,P.ink);rc(x,y,w,h,blue?'#5cc8ff':'#e9e3d2');rc(x+1,y+1,w-2,h-2,'#1b1726');
+ for(let i=0;i<3;i++){const X=hz?x+1+i*4:x+2,Y=hz?y+2:y+1+i*4;rc(X,Y,4,4,LUZ[i][i===st?0:1])}
+ if(st>=0){const X=hz?x+1+st*4:x+2,Y=hz?y+2:y+1+st*4;ctx.globalAlpha=.3;rc(X-2,Y-1,8,6,LUZ[st][0]);rc(X-1,Y-2,6,8,LUZ[st][0]);ctx.globalAlpha=1;rc(X,Y,4,4,LUZ[st][0]);rc(X,Y,2,1,'#ffffff')}}
+const ACE='#9aa1b8',ACE2='#5d6378';
+/* sombras dos semáforos: van no chan, antes dos coches */
+function sombras(n){n.inL.forEach((I,d)=>{if(I.length<2)return;const L=I[0],M=I[I.length-1];d%2?rc(L.x1-DX[d]*4+3,Math.min(L.y1,M.y1)-1,3,Math.abs(M.y1-L.y1)+14,'#1d1a3040'):rc(Math.min(L.x1,M.x1)-1,L.y1-DY[d]*4+5,Math.abs(M.x1-L.x1)+14,3,'#1d1a3040')})}
+function semaforos(n){const f=n.ph[n.phase],bl=Math.floor(G.time*3)%2;n.inL.forEach((I,d)=>{if(!I.length)return;
+  const st=L=>{const o=f.set.has(L);return n.crash?0:n.broken?(bl?1:-1):o&&n.tr===0?2:o&&n.tr===1?1:0},bu=L=>L.need>G.time-.1&&st(L)<2&&Math.floor(G.time*6)%2,L=I[0],M=I[I.length-1];
+  if(I.length===1){ // poste na beirarrúa, á dereita de quen chega
+   const x=d===0?n.x+n.bw+3:d===2?n.x-n.bw-11:d===1?L.x1-7:L.x1-1,y=d===0?L.y1-4:d===2?L.y1-15:d===1?n.y+n.bh-5:n.y-n.bh-25,p=d===1?3:7;
+   rc(x+3,y+14,3,p+1,P.ink);rc(x+3,y+14,2,p,ACE);rc(x+2,y+14+p,5,2,P.ink);caixa(x,y,0,st(L),bu(L));return}
+  if(d%2){const xa=L.x1-DX[d]*4,e=d===1?n.y+n.bh+5:n.y-n.bh-5,a=Math.min(e,L.y1),b=Math.max(e,L.y1);rc(xa-2,a-1,4,b-a+2,P.ink);rc(xa-1,a,2,b-a,ACE);const py=d===1?e:e-3;rc(xa-3,py,6,5,P.ink);rc(xa-2,py+1,4,3,ACE2);for(const q of I)caixa(xa-7,q.y1-4,1,st(q),bu(q))}
+  else{const yt=d===0?L.y1-3:L.y1-11,e=d===0?n.x+n.bw+5:n.x-n.bw-5,a=Math.min(e,L.x1),b=Math.max(e,L.x1);rc(e-2,yt-1,4,20,P.ink);rc(e-1,yt,2,18,ACE);rc(e-3,yt+18,6,3,P.ink);rc(e-2,yt+18,4,2,ACE2);rc(a-1,yt-1,b-a+2,4,P.ink);rc(a,yt,b-a,2,ACE);for(const q of I)caixa(q.x1-4,yt,0,st(q),bu(q))}})
+ // semáforo de peóns: un en cada paso
+ for(let a=0;a<4;a++)if(n.arms[a]){const on=!n.tr&&!n.crash&&!n.broken&&f.walk[a],x=Math.round(a%2?(a===1?n.x+n.bw+9:n.x-n.bw-14):n.x-n.bw-7),y=Math.round(a%2?n.y-n.bh-13:a===0?n.y-n.bh-21:n.y+n.bh+3);
+  rc(x+2,y+8,1,5,P.ink);rc(x,y,5,9,P.ink);rc(x+1,y+1,3,3,on?'#5a2230':'#ff4b45');rc(x+1,y+5,3,3,on?'#46f07a':'#1c4a36')}}
 function draw(){if(!G)return;const n0=G.dark||0;ctx.setTransform(K,0,0,K,0,0);ctx.imageSmoothingEnabled=false;
  if(G.shake>0){const s=G.shake*G.shake*3;ctx.translate(sn(Math.sin(G.time*47)*s),sn(Math.sin(G.time*39+1)*s))}
  ctx.drawImage(bg,0,0);
- for(const n of G.nodes){const p=n.ph[curP(n)];if(!n.crash){ctx.globalAlpha=n.tr?.45+.25*Math.sin(G.time*14):.6;ctx.drawImage(n.tr?p.ca:p.cv,n.x-n.bw-8,n.y-n.bh-8);ctx.globalAlpha=1}
-  // paso de peóns aberto: bordos verdes
-  if(!n.tr&&!n.crash)for(let a=0;a<4;a++)if(n.ph[n.phase].walk[a]){const k='#52ea74';if(a%2){const x=a===1?n.x+n.bw+1:n.x-n.bw-7;rc(x,n.y-n.bh-1,6,1,k);rc(x,n.y+n.bh,6,1,k)}else{const y=a===2?n.y+n.bh+1:n.y-n.bh-7;rc(n.x-n.bw-1,y,1,6,k);rc(n.x+n.bw,y,1,6,k)}}
-  tiles(n)}
+ for(const n of G.nodes){const p=n.ph[curP(n)];if(!n.crash){ctx.globalAlpha=n.tr?.3+.25*Math.sin(G.time*14):.42;ctx.drawImage(n.tr?p.ca:p.cv,n.x-n.bw-8,n.y-n.bh-8);ctx.globalAlpha=1}
+  sombras(n)}
  const cars=[];for(const L of G.lanes)for(const c of L.cars)cars.push(c);for(const n of G.nodes)for(const c of n.box)if(c.p.box)cars.push(c);
  for(const c of cars)if(c.em>0)route2(c);for(const C of G.chs)if(!C.hit)route3(C);
  // vehículos
@@ -49,6 +64,7 @@ function draw(){if(!G)return;const n0=G.dark||0;ctx.setTransform(K,0,0,K,0,0);ct
   for(const[x,y]of lamps)rc(x-1,y-10,3,2,'#fff2b0');
   if(n0>.4)for(const c of cars){const px=c.dy*2.5,py=-c.dx*2.5;rc(sn(c.fx-c.dx+px-.5),sn(c.fy-c.dy+py-.5),1,1,'#fffbe0');rc(sn(c.fx-c.dx-px-.5),sn(c.fy-c.dy-py-.5),1,1,'#fffbe0');const k=c.v<6?'#ff4a3d':'#c23a3a';rc(sn(c.bx+c.dx+px-.5),sn(c.by+c.dy+py-.5),1,1,k);rc(sn(c.bx+c.dx-px-.5),sn(c.by+c.dy-py-.5),1,1,k)}}
  if(G.l.rain)for(const d of G.drops)rc(Math.round(d[0]),Math.round(d[1]),1,4,'#cfe4ff88');
+ for(const n of G.nodes)semaforos(n);
  // globos e avisos
  for(const n of G.nodes){
   if(n.wait||n.crossing){const q=globo(n),x=q.x,w=q.w,go=!n.wait||(n.tr&&pedV(n,n.next)>0),y=q.y+(!go&&n.pw>17?Math.round(Math.sin(G.time*12)):0),k=go?'#52ea74':n.pw>17?'#ff5a55':n.pw>9?'#ffc93c':'#fff3d6',c=n.wait||n.crossing;
