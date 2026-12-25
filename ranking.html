@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="gl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atasco! · Ranking</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap">
+<!-- Ranking para incrustar. Parámetros: ?n=10 filas · p=hoxe|semana|sempre · lang=gl|ca|eu|es -->
+<style>
+*{box-sizing:border-box}body{margin:0;background:#2b2438;color:#fff3d6;font:22px/1.15 "Jersey 10","Trebuchet MS",sans-serif;padding:12px}
+h1{margin:0 0 8px;font-size:40px;line-height:.9;font-weight:400;color:#ffc93c;text-align:center}
+nav{display:flex;gap:5px;margin-bottom:8px}button{flex:1;min-width:0;min-height:44px;font:inherit;color:#2b2438;background:#fff3d6;border:0;box-shadow:inset 0 -4px 0 #0003;cursor:pointer}button.on{background:#ffc93c}button:focus-visible{outline:3px solid #fff}
+ol{list-style:none;margin:0;padding:4px 0;background:#1f1a2c}li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;padding:6px 12px}li:nth-child(odd){background:#262036}li span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}li span:last-child,li:first-child{color:#ffc93c}
+p{text-align:center;margin:0;padding:28px 12px}a{display:block;margin-top:10px;background:#4cc46a;color:#2b2438;text-align:center;text-decoration:none;padding:10px;font-size:26px}
+</style></head><body>
+<h1>Atasco!</h1><nav id="t"></nav><div id="l"></div><a id="x" href="https://semaforitos.vercel.app/" target="_blank" rel="noopener"></a>
+<script>
+{
+const T={gl:{hoxe:'Hoxe',semana:'Semana',sempre:'Sempre',nada:'Aínda non hai ninguén. Estrea ti a lista!',carga:'Cargando…',erro:'O ranking non está dispoñible agora mesmo',xoga:'Xogar o reto do día'},
+ca:{hoxe:'Avui',semana:'Setmana',sempre:'Sempre',nada:'Encara no hi ha ningú. Estrena tu la llista!',carga:'Carregant…',erro:'El rànquing no està disponible ara mateix',xoga:'Juga el repte del dia'},
+eu:{hoxe:'Gaur',semana:'Astea',sempre:'Beti',nada:'Oraindik ez dago inor. Izan zaitez lehena!',carga:'Kargatzen…',erro:'Sailkapena ez dago erabilgarri une honetan',xoga:'Jokatu eguneko erronka'},
+es:{hoxe:'Hoy',semana:'Semana',sempre:'Siempre',nada:'Aún no hay nadie. ¡Estrena tú la lista!',carga:'Cargando…',erro:'El ranking no está disponible ahora mismo',xoga:'Jugar el reto del día'}};
+const Q=new URLSearchParams(location.search),t=T[Q.get('lang')]||T.gl,N=Math.max(1,Math.min(50,+Q.get('n')||10)),$=i=>document.getElementById(i);
+document.documentElement.lang=T[Q.get('lang')]?Q.get('lang'):'gl';$('x').textContent=t.xoga;
+const SB='https://pmvbllviitutbnoqpnrs.supabase.co/rest/v1/atas_ranking',KEY='sb_publishable_TV9NN3ZpxWjBNnOTqs9-lw_jgS5EZff';
+const d=new Date(),dia=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,25))/864e5)+1;
+let p=['hoxe','semana','sempre'].includes(Q.get('p'))?Q.get('p'):'hoxe',q=0;
+const say=x=>{const e=document.createElement('p');e.textContent=x;$('l').replaceChildren(e)};
+async function ver(){const me=++q;$('t').innerHTML=['hoxe','semana','sempre'].map(k=>`<button class="${k===p?'on':''}" data-p="${k}">${t[k]}</button>`).join('');say(t.carga);
+ const de=p==='hoxe'?dia:p==='semana'?dia-(d.getDay()+6)%7:1;
+ try{const r=await fetch(`${SB}?select=dia,uid,nome,puntos&dia=gte.${de}&order=dia.desc,puntos.desc&limit=1000`,{headers:{apikey:KEY}});if(!r.ok)throw 0;const m=new Map();
+  for(const o of await r.json()){if(o.dia>dia)continue;const a=m.get(o.uid)||{nome:o.nome,p:0};a.p+=o.puntos;m.set(o.uid,a)}
+  if(me!==q)return;const v=[...m.values()].sort((a,b)=>b.p-a.p).slice(0,N);if(!v.length)return say(t.nada);
+  const ol=document.createElement('ol');let pos=0,ul=null;v.forEach((a,i)=>{if(a.p!==ul){pos=i+1;ul=a.p}const li=document.createElement('li');for(const x of[pos,a.nome,a.p]){const s=document.createElement('span');s.textContent=x;li.append(s)}ol.append(li)});$('l').replaceChildren(ol)
+ }catch(e){if(me===q)say(t.erro)}}
+$('t').onclick=e=>{const b=e.target.closest('[data-p]');if(b){p=b.dataset.p;ver()}};ver();
+}
+</script></body></html>
